@@ -6,6 +6,13 @@
 
     // ---- Helpers ------------------------------------------------------------
 
+    const TROPHY = '<svg class="trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path class="handle" d="M7 5H4.5v3a3.5 3.5 0 0 0 3 3.4M17 5h2.5v3a3.5 3.5 0 0 1-3 3.4"/><rect x="11" y="13.5" width="2" height="4.5"/><rect x="8" y="18" width="8" height="2.5" rx=".5"/></svg>';
+    // Run id -> the records and milestones of that run. The face animation reads it too.
+    const trophies = new Map();
+    const award = (s, title) => trophies.set(s.id, [...(trophies.get(s.id) ?? []), title]);
+    window.TROPHY = TROPHY;
+    window.TROPHIES = trophies;
+
     const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const DAY = 86400000;
@@ -80,6 +87,8 @@
         progress: `My watch's VO2 max estimate (how much oxygen my body can use at full effort) went from ${vo2Values[0]} to ${Math.max(...vo2Values)}.`,
         timeline: "In April, after an injury, running 1.6 km without a stop was a record; in November, I ran 28.36 km.",
         pictures: "Almost every one of my runs ends with a selfie, most of them in and around Binche. This is the whole collection. My Strava comments stay in French, as I wrote them.",
+        faces: "My face morphs from one run to the next, aligned on the eyes, with the date, distance and kilometres so far.",
+        trophies: "Trophies mark my records and my milestones: first 5, 10 and 15 km, half marathon distance and 25 km.",
         sessions: `Here are all ${S.length} runs, one by one.`,
         footer: "I build this page from my running session notes in Obsidian; the figures come from my Garmin watch.",
     };
@@ -87,6 +96,7 @@
 
     for (const node of document.querySelectorAll("[data-copy]")) {
         node.textContent = COPY[node.dataset.copy];
+        if (node.dataset.copy === "trophies") node.insertAdjacentHTML("afterbegin", TROPHY);
         if (!node.textContent) node.remove();
     }
     $("#lede").textContent = COPY.lede;
@@ -265,7 +275,7 @@
 
     const records = [];
     const longest = best(S, (s) => s.km);
-    records.push({ what: "Longest run", value: `${n(longest.km, 2)} km`, when: `${fmtDate(longest.date, true)} · ${dur(longest.min)} · ${pace(longest.pace)}/km` });
+    records.push({ s: longest, what: "Longest run", value: `${n(longest.km, 2)} km`, when: `${fmtDate(longest.date, true)} · ${dur(longest.min)} · ${pace(longest.pace)}/km` });
 
     let fastestBand = null;
     for (const [distance, label] of [
@@ -281,17 +291,17 @@
         );
         if (s && s.id === fastestBand) records.pop();
         fastestBand = s?.id;
-        if (s) records.push({ what: label, value: `${pace(s.pace)}/km`, when: `${fmtDate(s.date, true)} · ${n(s.km, 2)} km in ${clock(s.km * s.pace)}` });
+        if (s) records.push({ s, what: label, value: `${pace(s.pace)}/km`, when: `${fmtDate(s.date, true)} · ${n(s.km, 2)} km in ${clock(s.km * s.pace)}` });
     }
 
     const kilometres = S.flatMap((s) =>
         s.splits.map((split, i) => ({ s, split, length: split.km - (i > 0 ? s.splits[i - 1].km : 0) })).filter((x) => Math.abs(x.length - 1) < 0.011 && x.split.p > 180),
     );
     const fastestKm = best(kilometres, (x) => x.split.p, -1);
-    if (fastestKm) records.push({ what: "Fastest kilometre inside a run", value: clock(fastestKm.split.p), when: `${fmtDate(fastestKm.s.date, true)} · kilometre ${Math.round(fastestKm.split.km)} of ${n(fastestKm.s.km, 2)}` });
+    if (fastestKm) records.push({ s: fastestKm.s, what: "Fastest kilometre inside a run", value: clock(fastestKm.split.p), when: `${fmtDate(fastestKm.s.date, true)} · kilometre ${Math.round(fastestKm.split.km)} of ${n(fastestKm.s.km, 2)}` });
 
     const climb = best(S, (s) => s.up ?? 0);
-    records.push({ what: "Most climb in one run", value: `${n(climb.up)} m`, when: `${fmtDate(climb.date, true)} · ${n(climb.km, 2)} km` });
+    records.push({ s: climb, what: "Most climb in one run", value: `${n(climb.up)} m`, when: `${fmtDate(climb.date, true)} · ${n(climb.km, 2)} km` });
 
     const bigWeek = best(weeks, (w) => w.km);
     records.push({ what: "Biggest week", value: `${n(bigWeek.km, 1)} km`, when: `Week of ${fmtDate(bigWeek.start, true)} · ${bigWeek.runs} runs` });
@@ -309,14 +319,15 @@
     records.push({ what: "Most days in a row", value: `${streak.length} days`, when: `${fmtDate(streak.start, true)} to ${fmtDate(streak.end, true)}` });
 
     const heart = best(S, (s) => s.hrMax ?? 0);
-    records.push({ what: "Highest heart rate", value: `${heart.hrMax} bpm`, when: `${fmtDate(heart.date, true)} · ${n(heart.km, 2)} km` });
+    records.push({ s: heart, what: "Highest heart rate", value: `${heart.hrMax} bpm`, when: `${fmtDate(heart.date, true)} · ${n(heart.km, 2)} km` });
     const energy = best(S, (s) => s.cal ?? 0);
-    records.push({ what: "Most energy in one run", value: `${n(energy.cal)} kcal`, when: `${fmtDate(energy.date, true)} · ${n(energy.km, 2)} km` });
+    records.push({ s: energy, what: "Most energy in one run", value: `${n(energy.cal)} kcal`, when: `${fmtDate(energy.date, true)} · ${n(energy.km, 2)} km` });
     const vo2 = S.filter((s) => s.vo2);
     const topVo2 = best(vo2, (s) => s.vo2);
     records.push({ what: "Highest VO2 max estimate", value: String(topVo2.vo2), when: `First on ${fmtDate(topVo2.date, true)} · ${vo2[0].vo2} at the start` });
 
-    $("#record-list").innerHTML = records.map((r) => `<li><strong>${r.value}</strong><span class="what">${r.what}</span><span class="when">${r.when}</span></li>`).join("");
+    for (const r of records) if (r.s) award(r.s, r.what);
+    $("#record-list").innerHTML = records.map((r) => `<li>${TROPHY}<strong>${r.value}</strong><span class="what">${r.what}</span><span class="when">${r.when}</span></li>`).join("");
 
     // ---- Progress -----------------------------------------------------------
 
@@ -433,7 +444,9 @@
         [21.0975, "First half marathon distance"],
         [25, "First 25 km"],
     ]) {
-        mark(S.find((s) => s.km >= distance), label);
+        const reached = S.find((s) => s.km >= distance);
+        mark(reached, label);
+        if (reached) award(reached, label);
     }
     mark(longest, "Longest run of the year");
     mark(best(timed.filter((s) => s.km >= 5), (s) => s.pace, -1), "Fastest 5 km of the year");
@@ -442,7 +455,7 @@
         .sort((a, b) => S.indexOf(a.s) - S.indexOf(b.s))
         .map(({ s, titles }) => {
             const quote = s.text ? `<blockquote lang="fr">${esc(s.text)}</blockquote>` : "";
-            return `<li><time datetime="${s.date}">${fmtDate(s.date, true)}</time><h3>${titles.map((title, i) => (i ? title[0].toLowerCase() + title.slice(1) : title)).join(", ")}</h3><p>${line(s)}</p>${quote}</li>`;
+            return `<li><time datetime="${s.date}">${fmtDate(s.date, true)}</time><h3>${trophies.has(s.id) ? TROPHY : ""}${titles.map((title, i) => (i ? title[0].toLowerCase() + title.slice(1) : title)).join(", ")}</h3><p>${line(s)}</p>${quote}</li>`;
         })
         .join("");
 
@@ -454,8 +467,10 @@
             const tiles = m.runs.flatMap((s) =>
                 s.photos.map((p) => {
                     const index = pictures.push({ s, p }) - 1;
+                    const won = trophies.get(s.id);
+                    const badge = won ? `<i class="badge" title="${esc(won.join(", "))}">${TROPHY}</i>` : "";
                     const alt = p.k === "screen" ? `Screen of the watch application for the run of ${fmtDate(s.date, true)}` : `Picture of the run of ${fmtDate(s.date, true)}`;
-                    return `<button type="button" class="tile" data-index="${index}" data-kind="${p.k}"><img src="photos/t/${p.f}" width="${p.w}" height="${p.h}" loading="lazy" alt="${alt}"><span>${fmtDate(s.date)} · ${n(s.km, 1)} km</span></button>`;
+                    return `<button type="button" class="tile" data-index="${index}" data-kind="${p.k}"><img src="photos/t/${p.f}" width="${p.w}" height="${p.h}" loading="lazy" alt="${alt}">${badge}<span>${fmtDate(s.date)} · ${n(s.km, 1)} km</span></button>`;
                 }),
             );
             if (tiles.length === 0) return "";
@@ -482,7 +497,7 @@
         image.src = `photos/l/${p.f}`;
         image.alt = tiles[index].querySelector("img").alt;
         const detail = [dur(s.min), s.pace ? `${pace(s.pace)}/km` : null, s.hr ? `${s.hr} bpm` : null, s.place].filter(Boolean).join(" · ");
-        $("#viewer-caption").innerHTML = `<b>${fmtDate(s.date, true)} · ${n(s.km, 2)} km</b>${detail}${s.text ? `<q lang="fr">${esc(s.text)}</q>` : ""}`;
+        $("#viewer-caption").innerHTML = `<b>${fmtDate(s.date, true)} · ${n(s.km, 2)} km</b>${detail}${trophies.has(s.id) ? `<span class="won">${TROPHY}${esc(trophies.get(s.id).join(", "))}</span>` : ""}${s.text ? `<q lang="fr">${esc(s.text)}</q>` : ""}`;
         if (!viewer.open) viewer.showModal();
     }
     function step(direction) {
@@ -509,7 +524,7 @@
     // ---- Table of every run -------------------------------------------------
 
     const columns = [
-        { label: "Date", value: (s) => S.indexOf(s), cell: (s) => `${fmtDate(s.date)}${s.start ? ` <span class="small">${s.start}</span>` : ""}` },
+        { label: "Date", value: (s) => S.indexOf(s), cell: (s) => `${trophies.has(s.id) ? `<span title="${esc(trophies.get(s.id).join(", "))}">${TROPHY}</span> ` : ""}${fmtDate(s.date)}${s.start ? ` <span class="small">${s.start}</span>` : ""}` },
         { label: "Place", text: true, value: (s) => s.place ?? "", cell: (s) => esc(s.place ?? "") },
         { label: "km", value: (s) => s.km, cell: (s) => n(s.km, 2) },
         { label: "Time", value: (s) => s.min, cell: (s) => dur(s.min) },

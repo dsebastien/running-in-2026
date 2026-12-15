@@ -39,6 +39,7 @@
                 <a href="#records">Records</a>
                 <a href="#progress">Progress</a>
                 <a href="#timeline">Timeline</a>
+                <a href="#faces">Faces</a>
                 <a href="#pictures">Pictures</a>
                 <a href="#sessions">Runs</a>
             </div>
@@ -69,6 +70,7 @@
                 <h2>Records</h2>
                 <p class="intro" data-copy="records"></p>
                 <ul class="records" id="record-list"></ul>
+                <p class="intro trophy-note" data-copy="trophies"></p>
             </section>
 
             <section id="progress" class="wrap">
@@ -120,6 +122,21 @@
                 <ol class="timeline" id="timeline-list"></ol>
             </section>
 
+            <section id="faces" class="wrap">
+                <h2>My face, run after run</h2>
+                <p class="intro" data-copy="faces"></p>
+                <div class="faces">
+                    <canvas id="faces-canvas" width="480" height="600" role="img" aria-label="My face after each run of the year, one after the other."></canvas>
+                    <div class="faces-side">
+                        <p id="faces-caption"></p>
+                        <div class="faces-controls">
+                            <button type="button" id="faces-toggle">Pause</button>
+                            <input type="range" id="faces-range" min="0" value="0" step="1" aria-label="Face of the year" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <section id="pictures" class="wrap">
                 <h2>Every picture</h2>
                 <p class="intro" data-copy="pictures"></p>
@@ -166,6 +183,8 @@
         </dialog>
 
         <script src="data/sessions.js"></script>
+        <script src="data/faces.js"></script>
         <script src="assets/app.js"></script>
+        <script src="assets/faces.js"></script>
     </body>
 </html>

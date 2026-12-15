@@ -318,6 +318,7 @@ svg .area {
     gap: var(--s1);
 }
 .records .what {
+    padding-right: 36px;
     font-size: 0.875rem;
     color: var(--muted);
     order: -1;
@@ -328,6 +329,123 @@ svg .area {
 }
 .records .when {
     font-size: 0.9375rem;
+}
+
+/* Trophies */
+svg.trophy {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.18em;
+    margin-right: 0.3em;
+    fill: var(--accent);
+    flex: none;
+}
+svg.trophy .handle {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+}
+.records li {
+    position: relative;
+}
+.records li > svg.trophy {
+    position: absolute;
+    top: var(--s3);
+    right: var(--s3);
+    width: 28px;
+    height: 28px;
+    margin: 0;
+}
+.trophy-note {
+    margin: var(--s4) 0 0;
+}
+.badge {
+    position: absolute;
+    top: var(--s2);
+    left: var(--s2);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ground);
+    display: grid;
+    place-items: center;
+}
+.badge svg.trophy {
+    margin: 0;
+    width: 18px;
+    height: 18px;
+}
+dialog .won {
+    display: block;
+    margin-top: var(--s2);
+    font-weight: 600;
+}
+dialog .won svg.trophy,
+dialog .won svg.trophy .handle {
+    fill: #f3c969;
+    stroke: #f3c969;
+}
+dialog .won svg.trophy .handle {
+    fill: none;
+}
+
+/* Faces */
+.faces {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: var(--s5);
+    align-items: end;
+}
+#faces-canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+#faces-caption {
+    margin: 0 0 var(--s4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    min-height: 11.5rem;
+}
+#faces-caption b {
+    font: 600 clamp(2rem, 5vw, 3rem) / 1.05 var(--font-heading);
+    color: var(--ink);
+}
+#faces-caption .faces-km {
+    font: 600 1.75rem/1.1 var(--font-heading);
+    color: var(--accent);
+}
+#faces-caption .faces-trophy {
+    color: var(--ink);
+    font-weight: 600;
+}
+.faces-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+}
+.faces-controls button {
+    font: 600 0.9375rem var(--font-body);
+    color: var(--ground);
+    background: var(--ink);
+    border: 0;
+    border-radius: var(--radius);
+    padding: var(--s2) var(--s3);
+    min-width: 76px;
+    min-height: 40px;
+    cursor: pointer;
+}
+.faces-controls input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    accent-color: var(--accent);
 }
 
 /* Timeline */
@@ -585,6 +703,13 @@ dialog button:focus-visible {
     }
     .tiles {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .faces {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--s4);
+    }
+    #faces-caption {
+        min-height: 9.5rem;
     }
     .facts {
         grid-template-columns: repeat(2, minmax(0, 1fr));
