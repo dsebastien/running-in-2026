@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Running in 2026</title>
+        <meta name="description" content="My running year 2026: every picture, the statistics, the records and the charts." />
+        <meta property="og:title" content="Running in 2026" />
+        <meta property="og:description" content="My running year 2026: every picture, the statistics, the records and the charts." />
+        <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://dsebastien.github.io/running-in-2026/photos/l/2026-09-14-2-3.webp" />
+        <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23A8324A'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3E26%3C/text%3E%3C/svg%3E" />
+        <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="assets/style.css" />
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to the content</a>
+        <header class="hero">
+            <img
+                class="hero-picture"
+                src="photos/l/2026-09-14-2-3.webp"
+                width="1600"
+                height="1067"
+                fetchpriority="high"
+                alt="A narrow road between the fields under a blue sky, on the run of 14 September."
+            />
+            <div class="wrap hero-text">
+                <p class="label" id="period">Sébastien Dubois</p>
+                <h1>Running in 2026</h1>
+                <p class="lede" id="lede"></p>
+                <dl class="totals" id="totals"></dl>
+                <a class="action" href="#pictures">See every picture</a>
+            </div>
+        </header>
+
+        <nav class="nav" aria-label="Sections">
+            <div class="wrap">
+                <a href="#figures">Figures</a>
+                <a href="#records">Records</a>
+                <a href="#progress">Progress</a>
+                <a href="#timeline">Timeline</a>
+                <a href="#pictures">Pictures</a>
+                <a href="#sessions">Runs</a>
+            </div>
+        </nav>
+
+        <main id="main">
+            <section id="figures" class="wrap">
+                <h2>The year in figures</h2>
+                <p class="intro" data-copy="figures"></p>
+                <dl class="facts" id="facts"></dl>
+                <div class="charts">
+                    <figure class="chart wide">
+                        <figcaption>Kilometres per month</figcaption>
+                        <div id="chart-months"></div>
+                    </figure>
+                    <figure class="chart wide">
+                        <figcaption>Kilometres per week</figcaption>
+                        <div id="chart-weeks"></div>
+                    </figure>
+                    <figure class="chart wide">
+                        <figcaption>Every day of the year</figcaption>
+                        <div id="chart-calendar" class="scroll-x"></div>
+                    </figure>
+                </div>
+            </section>
+
+            <section id="records" class="wrap">
+                <h2>Records</h2>
+                <p class="intro" data-copy="records"></p>
+                <ul class="records" id="record-list"></ul>
+            </section>
+
+            <section id="progress" class="wrap">
+                <h2>Progress</h2>
+                <p class="intro" data-copy="progress"></p>
+                <div class="charts">
+                    <figure class="chart wide">
+                        <figcaption>Pace of every run <span>min/km, a larger dot is a longer run, the line is the median of the month</span></figcaption>
+                        <div id="chart-pace"></div>
+                    </figure>
+                    <figure class="chart">
+                        <figcaption>Total distance <span>km since the first run</span></figcaption>
+                        <div id="chart-total"></div>
+                    </figure>
+                    <figure class="chart">
+                        <figcaption>Longest run so far <span>km</span></figcaption>
+                        <div id="chart-longest"></div>
+                    </figure>
+                    <figure class="chart">
+                        <figcaption>VO2 max <span>estimate of the watch</span></figcaption>
+                        <div id="chart-vo2"></div>
+                    </figure>
+                    <figure class="chart">
+                        <figcaption>Time in each heart rate zone <span>share of the month</span></figcaption>
+                        <div id="chart-zones"></div>
+                    </figure>
+                    <figure class="chart">
+                        <figcaption>Length of the runs <span>number of runs</span></figcaption>
+                        <div id="chart-lengths"></div>
+                    </figure>
+                    <figure class="chart">
+                        <figcaption>Kind of training <span>label of the watch, number of runs</span></figcaption>
+                        <div id="chart-effects"></div>
+                    </figure>
+                    <figure class="chart">
+                        <figcaption>Day of the week <span>number of runs</span></figcaption>
+                        <div id="chart-weekdays"></div>
+                    </figure>
+                    <figure class="chart">
+                        <figcaption>Start hour <span>number of runs</span></figcaption>
+                        <div id="chart-hours"></div>
+                    </figure>
+                </div>
+            </section>
+
+            <section id="timeline" class="wrap">
+                <h2>From 1.6 km to 28 km</h2>
+                <p class="intro" data-copy="timeline"></p>
+                <ol class="timeline" id="timeline-list"></ol>
+            </section>
+
+            <section id="pictures" class="wrap">
+                <h2>Every picture</h2>
+                <p class="intro" data-copy="pictures"></p>
+                <div class="filters" role="group" aria-label="Kind of picture">
+                    <button type="button" data-filter="all" aria-pressed="true">All</button>
+                    <button type="button" data-filter="photo" aria-pressed="false">Photos</button>
+                    <button type="button" data-filter="screen" aria-pressed="false">Watch screens</button>
+                </div>
+                <div id="wall"></div>
+            </section>
+
+            <section id="sessions" class="wrap">
+                <h2>Every run</h2>
+                <p class="intro" data-copy="sessions"></p>
+                <div class="scroll-x" tabindex="0" role="region" aria-label="Table of every run">
+                    <table id="run-table">
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="wrap">
+                <p data-copy="footer"></p>
+                <p><a class="action" href="#pictures">See every picture</a></p>
+                <p class="small">
+                    <span id="built"></span> ·
+                    <a href="https://github.com/dsebastien/running-in-2026">Source on GitHub</a> ·
+                    <a href="https://www.dsebastien.net">dsebastien.net</a>
+                </p>
+            </div>
+        </footer>
+
+        <dialog id="viewer" aria-label="Picture">
+            <button type="button" class="viewer-close" data-close aria-label="Close">×</button>
+            <button type="button" class="viewer-step prev" data-step="-1" aria-label="Previous picture">‹</button>
+            <figure>
+                <img id="viewer-image" alt="" />
+                <figcaption id="viewer-caption"></figcaption>
+            </figure>
+            <button type="button" class="viewer-step next" data-step="1" aria-label="Next picture">›</button>
+        </dialog>
+
+        <script src="data/sessions.js"></script>
+        <script src="assets/app.js"></script>
+    </body>
+</html>

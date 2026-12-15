@@ -1,0 +1,20 @@
+# AGENTS.md
+
+A small static website about one running year: every picture, the statistics, the records and the charts. The owner reads it as a reminder of the effort; friends and other runners can read it too. GitHub Pages serves the `docs/` folder of `main`.
+
+## How to work here
+
+- `tools/build.ts` (Bun, ImageMagick 7) turns the running session notes into `docs/data/sessions.js` and `docs/photos/`. Its input folders come from `.env` (see `.env.example`); `.env` is never committed.
+- `docs/index.html`, `docs/assets/style.css` and `docs/assets/app.js` are the whole site. No framework, no dependency, no bundler. `app.js` computes every figure from the data, so no number is written by hand in the page.
+- The generated files in `docs/data/` and `docs/photos/` are committed: the notes are not available to a pipeline.
+- Check a change by opening `docs/index.html` at a phone width and a desktop width.
+- Privacy: publish the figures and the Strava comment only. Do not add pain notes, effort scores or activity identifiers to the data. A picture that shows another person goes in `EXCLUDE_PICTURES` until the owner says that it can be public.
+- Design: one accent colour, one radius, the spacing scale and the two font families declared at the top of `style.css`.
+
+## Documentation surfaces
+
+- `README.md`: landing page. What this is and how to update it.
+- `GLOSSARY.md`: the domain language. Terms only, no implementation details. Created when the first term is settled.
+- `documentation/`: technical documentation for contributors and coding agents.
+  - `adr/`: architecture decision records, `0001-slug.md`, one short paragraph each.
+  - `plans/`: specs and plans.
