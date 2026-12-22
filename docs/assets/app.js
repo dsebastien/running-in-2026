@@ -135,6 +135,10 @@
     // The width of a chart follows its container, so the text keeps its size on a phone.
     const fit = (id, max) => Math.max(300, Math.min(max, Math.round($(id).clientWidth) || max));
 
+    // On a phone, every second month keeps its label, so that two labels never touch.
+    const NARROW = 440;
+    const sparse = (width, index) => width < NARROW && index % 2 === 1;
+
     function frame(o) {
         const w = o.w ?? 720;
         const h = o.h ?? 300;
@@ -149,7 +153,9 @@
             svg += `<line class="grid" x1="${l}" x2="${w - r}" y1="${sy(v)}" y2="${sy(v)}"/>`;
             svg += `<text x="${l - 6}" y="${sy(v) + 4}" text-anchor="end">${(o.yFmt ?? String)(v)}</text>`;
         }
-        for (const [v, text] of o.xTicks ?? []) svg += `<text x="${sx(v)}" y="${h - 6}" text-anchor="middle">${text}</text>`;
+        (o.xTicks ?? []).forEach(([v, text], i) => {
+            if (!sparse(w, i)) svg += `<text x="${sx(v)}" y="${h - 6}" text-anchor="middle">${text}</text>`;
+        });
         return { svg, sx, sy, w, h, l, r };
     }
 
@@ -165,7 +171,7 @@
             const middle = x + (band - gap) / 2;
             svg += `<rect class="bar${item.v === max ? " top" : ""}" x="${x}" y="${y}" width="${band - gap}" height="${f.sy(0) - y}" rx="2"><title>${esc(item.tip)}</title></rect>`;
             if (o.values && item.v > 0) svg += `<text class="value" x="${middle}" y="${y - 5}" text-anchor="middle">${(o.fmt ?? String)(item.v)}</text>`;
-            if (item.k && !(o.thin && band < 26 && i % 2)) svg += `<text x="${middle}" y="${f.h - 6}" text-anchor="middle">${item.k}</text>`;
+            if (item.k && !(o.thin && band < 32 && i % 2)) svg += `<text x="${middle}" y="${f.h - 6}" text-anchor="middle">${item.k}</text>`;
         });
         $(id).innerHTML = `${svg}</svg>`;
     }
@@ -216,7 +222,7 @@
     bars(
         "#chart-months",
         months.map((m) => ({ k: m.name.slice(0, 3), v: Math.round(m.km * 10) / 10, tip: `${m.name}: ${n(m.km, 1)} km in ${m.runs.length} runs` })),
-        { label: "Kilometres per month", values: true, fmt: (v) => n(v), h: 280 },
+        { label: "Kilometres per month", values: true, thin: true, fmt: (v) => n(v), h: 280 },
     );
 
     let seenMonth = -1;
@@ -224,7 +230,7 @@
         "#chart-weeks",
         weeks.map((w) => {
             const month = at(w.start).getUTCMonth();
-            const k = month !== seenMonth ? MONTHS[month].slice(0, 3) : "";
+            const k = month !== seenMonth && !sparse(fit("#chart-weeks", 1120), month - months[0].i) ? MONTHS[month].slice(0, 3) : "";
             seenMonth = month;
             return { k, v: Math.round(w.km * 10) / 10, tip: `Week of ${fmtDate(w.start)}: ${n(w.km, 1)} km in ${w.runs} runs` };
         }),
@@ -252,13 +258,13 @@
                     svg += `<text x="${left + wk * (cell + gap)}" y="11">${MONTHS[month].slice(0, 3)}</text>`;
                     labelled = month;
                 }
-                const fill = day ? `fill="var(--accent)" fill-opacity="${level(day.km)}"` : `fill="var(--surface)"`;
+                const fill = day ? `fill="var(--accent)" fill-opacity="${level(day.km)}"` : `fill="var(--cell-empty)"`;
                 const tip = day ? `${fmtDate(date)}: ${n(day.km, 2)} km${day.runs > 1 ? ` in ${day.runs} runs` : ""}` : `${fmtDate(date)}: no run`;
                 svg += `<rect class="cell" x="${left + wk * (cell + gap)}" y="${top + d * (cell + gap)}" width="${cell}" height="${cell}" rx="2" ${fill}><title>${tip}</title></rect>`;
             }
         }
         const legend = [
-            ["var(--surface)", 1, "no run"],
+            ["var(--cell-empty)", 1, "no run"],
             ["var(--accent)", 0.3, "up to 5 km"],
             ["var(--accent)", 0.5, "up to 10 km"],
             ["var(--accent)", 0.75, "up to 16 km"],
@@ -383,7 +389,7 @@
                 svg += `<rect x="${f.sx(i) + 4}" y="${f.sy(from + share)}" width="${band - 8}" height="${f.sy(from) - f.sy(from + share)}" fill="var(--zone-${z + 1})"><title>${m.name}, zone ${z + 1}: ${dur(value)} (${Math.round(share)}%)</title></rect>`;
                 from += share;
             });
-            svg += `<text x="${f.sx(i) + band / 2}" y="${f.h - 6}" text-anchor="middle">${m.name.slice(0, 3)}</text>`;
+            if (!sparse(f.w, i)) svg += `<text x="${f.sx(i) + band / 2}" y="${f.h - 6}" text-anchor="middle">${m.name.slice(0, 3)}</text>`;
         });
         $("#chart-zones").innerHTML = `${svg}</svg><p class="legend">${totals.map((value, z) => `<span><i style="background:var(--zone-${z + 1})"></i>Zone ${z + 1}: ${dur(value)}</span>`).join("")}</p>`;
     })();
