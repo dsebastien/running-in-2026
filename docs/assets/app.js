@@ -361,6 +361,50 @@
         $("#chart-pace").innerHTML = `${svg}</svg>`;
     })();
 
+    // The same pace at a lower heart rate, or a faster pace at the same one, is better fitness. Each half
+    // of the year gets its own line (least squares), so that the two lines answer the question.
+    (function heartChart() {
+        const list = timed.filter((s) => s.hr && s.km >= 3);
+        const fitLine = (runs) => {
+            const mx = sum(runs, (s) => s.hr) / runs.length;
+            const my = sum(runs, (s) => s.pace) / runs.length;
+            const slope = sum(runs, (s) => (s.hr - mx) * (s.pace - my)) / sum(runs, (s) => (s.hr - mx) ** 2);
+            return { mx, from: Math.min(...runs.map((s) => s.hr)), to: Math.max(...runs.map((s) => s.hr)), at: (hr) => my + slope * (hr - mx) };
+        };
+        const before = fitLine(list.filter((s) => at(s.date).getUTCMonth() < 6));
+        const after = fitLine(list.filter((s) => at(s.date).getUTCMonth() >= 6));
+        const slow = Math.ceil(Math.max(...list.map((s) => s.pace)) / 30) * 30;
+        const fast = Math.floor(Math.min(...list.map((s) => s.pace)) / 30) * 30;
+        const yTicks = [];
+        for (let v = fast; v <= slow; v += 60) yTicks.push(v);
+        const x0 = Math.floor(Math.min(...list.map((s) => s.hr)) / 5) * 5;
+        const x1 = Math.ceil(Math.max(...list.map((s) => s.hr)) / 5) * 5;
+        const xTicks = [];
+        for (let v = Math.ceil(x0 / 10) * 10; v <= x1; v += 10) xTicks.push([v, `${v} bpm`]);
+        const f = frame({ w: fit("#chart-heart", 1120), h: 380, r: 20, x0, x1, y0: slow, y1: fast, yTicks, yFmt: pace, xTicks, label: "Pace of every run of 3 km or more against its average heart rate" });
+        let svg = f.svg;
+        for (const s of list) {
+            const color = at(s.date).getUTCMonth() < 6 ? "var(--brand)" : "var(--accent)";
+            svg += `<circle class="dot" style="fill:${color}" cx="${f.sx(s.hr)}" cy="${f.sy(s.pace)}" r="${2.5 + Math.sqrt(s.km) * 1.5}"><title>${fmtDate(s.date)}: ${n(s.km, 2)} km at ${pace(s.pace)}/km and ${s.hr} bpm</title></circle>`;
+        }
+        for (const [l, color] of [[before, "--brand"], [after, "--accent-text"]]) {
+            svg += `<path class="path" style="stroke:var(${color})" d="M${f.sx(l.from)} ${f.sy(l.at(l.from))}L${f.sx(l.to)} ${f.sy(l.at(l.to))}"/>`;
+        }
+        $("#chart-heart").innerHTML =
+            `${svg}</svg><p class="legend"><span><i style="background:var(--brand)"></i>Until June, and its line</span><span><i style="background:var(--accent)"></i>Since July, and its line</span></p>`;
+
+        const REFERENCE = 145;
+        const gain = before.at(REFERENCE) - after.at(REFERENCE);
+        const verdict =
+            Math.abs(gain) < 10
+                ? "That is almost the same: over these runs, my faster runs came with a higher heart rate."
+                : gain > 0
+                  ? "So I run faster at the same heart rate."
+                  : "So I run slower at the same heart rate.";
+        $("#heart-note").textContent =
+            `At ${REFERENCE} bpm, the lines give ${pace(before.at(REFERENCE))}/km until June and ${pace(after.at(REFERENCE))}/km since July. ${verdict} Distance, hills and heat also change the heart rate, so this is a trend and not a test.`;
+    })();
+
     let running = 0;
     const cumulative = S.map((s) => ({ x: time(s), y: (running += s.km) }));
     series("#chart-total", cumulative, { y0: 0, y1: totalKm * 1.08, yTicks: ticks(totalKm), yFmt: (v) => n(v), endFmt: (v) => `${n(v, 1)} km`, area: true, label: "Total distance since the first run" });

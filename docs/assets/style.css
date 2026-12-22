@@ -564,6 +564,13 @@ svg .area {
     vertical-align: -1px;
 }
 
+.chart-note {
+    max-width: 44rem;
+    margin: var(--s3) 0 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
+}
+
 /* Records */
 .records {
     list-style: none;
@@ -900,7 +907,8 @@ svg.trophy .handle {
 }
 .drawing #chart-calendar svg,
 .drawing #chart-zones svg,
-.drawing #chart-pace svg {
+.drawing #chart-pace svg,
+.drawing #chart-heart svg {
     animation: sweep 1500ms ease-in-out backwards;
 }
 @keyframes grow-up {
