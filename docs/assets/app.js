@@ -45,6 +45,9 @@
     const dur = (minutes) => (minutes >= 60 ? `${Math.floor(minutes / 60)} h ${pad(Math.round(minutes % 60))}` : `${Math.round(minutes)} min`);
     const line = (s) => [`${n(s.km, 2)} km`, dur(s.min), s.pace ? `${pace(s.pace)}/km` : null, s.place].filter(Boolean).join(" · ");
 
+    // The other scripts of the page write figures in the same way.
+    window.UTIL = { n, pace, dur, fmtDate };
+
     // ---- Aggregates ---------------------------------------------------------
 
     const first = S[0];

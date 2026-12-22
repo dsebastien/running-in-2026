@@ -25,9 +25,12 @@
                     <span>Running in 2026</span>
                 </a>
                 <nav class="nav" aria-label="Sections">
+                    <a href="#replay">Replay</a>
                     <a href="#figures">Figures</a>
+                    <a href="#spiral">Spiral</a>
                     <a href="#records">Records</a>
                     <a href="#progress">Progress</a>
+                    <a href="#race">Race</a>
                     <a href="#timeline">Timeline</a>
                     <a href="#faces">Faces</a>
                     <a href="#pictures">Pictures</a>
@@ -47,7 +50,10 @@
                         <p class="eyebrow" id="period">Sébastien Dubois</p>
                         <h1>Running in <em>2026</em></h1>
                         <p class="lead" id="lede"></p>
-                        <p class="actions"><a class="button" href="#pictures">See every picture</a></p>
+                        <p class="actions">
+                            <a class="button" href="#pictures">See every picture</a>
+                            <a class="button-quiet" href="#replay" id="replay-link">Replay the year</a>
+                        </p>
                     </div>
                     <div class="hero-art">
                         <img
@@ -64,6 +70,27 @@
             <div class="band">
                 <dl class="wrap totals" id="totals"></dl>
             </div>
+
+            <section id="replay" class="wrap">
+                <h2>Replay the year</h2>
+                <p class="intro">Press play: the whole year in 30 seconds, from the first run to the last one.</p>
+                <div class="panel replay">
+                    <img id="replay-face" width="480" height="600" alt="My face after a run of that time of the year." />
+                    <div class="replay-side">
+                        <p class="replay-count">
+                            <span class="eyebrow" id="replay-date"></span>
+                            <b id="replay-km"></b>
+                            <span id="replay-runs"></span>
+                        </p>
+                        <p class="replay-trophy" id="replay-trophy"></p>
+                        <div id="replay-days"></div>
+                        <div class="faces-controls" id="replay-controls">
+                            <button type="button">Play</button>
+                            <input type="range" min="0" max="1000" value="1000" step="1" aria-label="Day of the year" />
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <section id="figures" class="wrap">
                 <h2>The year in figures</h2>
@@ -82,6 +109,18 @@
                         <figcaption>Every day of the year</figcaption>
                         <div id="chart-calendar" class="scroll-x"></div>
                     </figure>
+                </div>
+            </section>
+
+            <section id="spiral" class="wrap">
+                <h2>The year in one picture</h2>
+                <p class="intro">Every run is a line on its day of the year. A longer line is a longer run, and the colour is the heart rate zone where I spent the most time.</p>
+                <div class="panel">
+                    <div class="spiral">
+                        <div id="spiral-chart"></div>
+                        <p class="spiral-middle"><b id="spiral-big"></b><span id="spiral-small"></span></p>
+                    </div>
+                    <p class="legend" id="spiral-legend"></p>
                 </div>
             </section>
 
@@ -132,6 +171,20 @@
                         <figcaption>Start hour <span>number of runs</span></figcaption>
                         <div id="chart-hours"></div>
                     </figure>
+                </div>
+            </section>
+
+            <section id="race" class="wrap">
+                <h2>All my runs on one start line</h2>
+                <p class="intro" id="race-intro"></p>
+                <div class="panel">
+                    <canvas id="race-canvas" role="img" aria-label="One line per run, from the longest at the top to the shortest at the bottom."></canvas>
+                    <p class="legend"><span><i class="early"></i>First runs of the year</span><span><i class="late"></i>Last runs</span></p>
+                    <p id="race-status"></p>
+                    <div class="faces-controls" id="race-controls">
+                            <button type="button">Play</button>
+                            <input type="range" min="0" max="1000" value="1000" step="1" aria-label="Time since the start" />
+                        </div>
                 </div>
             </section>
 
@@ -209,6 +262,7 @@
         <script src="data/sessions.js"></script>
         <script src="data/faces.js"></script>
         <script src="assets/app.js"></script>
+        <script src="assets/story.js"></script>
         <script src="assets/faces.js"></script>
     </body>
 </html>

@@ -8,7 +8,7 @@ Site: https://dsebastien.github.io/running-in-2026/
 
 - `tools/build.ts` reads one Markdown note per running session (YAML front matter with the figures of the watch, a `### Strava` comment, a `## Splits` table, embedded pictures). It writes `docs/data/sessions.js` and web-size copies of the pictures in `docs/photos/`.
 - `tools/faces.ts` finds the face in each photo with the MediaPipe face landmarker (in headless Chrome), writes one crop per face with the eyes at the same place (`docs/photos/f/`), and writes the landmark points in `docs/data/faces.js`. The page uses them to morph each face into the next one.
-- `docs/` is the site: one HTML page, one style sheet, a few small scripts, no framework and no dependency. `docs/assets/app.js` computes every figure, record and chart from `docs/data/sessions.js` in the browser.
+- `docs/` is the site: one HTML page, one style sheet, a few small scripts, no framework and no dependency. `docs/assets/story.js` replays the year, races all the runs and draws the year spiral. `docs/assets/app.js` computes every figure, record and chart from `docs/data/sessions.js` in the browser.
 - GitHub Pages serves the `docs/` folder of the `main` branch.
 
 ## Update the site
